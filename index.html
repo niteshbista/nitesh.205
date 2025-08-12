@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>StudyShots</title>
+  <link rel="stylesheet" href="index.css" />
+  <style>
+    /* minimal extra styling for quiz choices */
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .options button {
+      flex: 1 1 45%;
+      min-width: 120px;
+      position: relative;
+      transition: transform .15s;
+    }
+    .options button.correct {
+      border: 2px solid #28a745;
+      background: rgba(40,167,69,0.1);
+    }
+    .options button.wrong {
+      border: 2px solid #dc3545;
+      background: rgba(220,53,69,0.1);
+      opacity: 0.85;
+    }
+    .options button:disabled {
+      cursor: not-allowed;
+    }
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .grade-label {
+      font-weight: 600;
+    }
+
+    /* Notes: basic adjustments */
+    #notes-list .card {
+      cursor: default;
+    }
+    #note-editor textarea {
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="overlay"></div>
+    <div class="container">
+      <div class="logo">
+        <img src="study note 2.png" alt="StudyShots Logo" class="logo-img" />
+      </div>
+      <nav class="nav">
+        <button class="nav-toggle" aria-label="Toggle navigation">
+          <span class="hamburger"></span>
+        </button>
+        <ul class="nav-list">
+          <li class="active"><a href="#">Home</a></li>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#understand">Understand</a></li>
+          <li><a href="#memorize">Memorize</a></li>
+          <li><a href="#quiz">Quiz</a></li>
+          <li><a href="#notes">Notes</a></li>
+        </ul>
+        <div class="nav-underline"></div>
+      </nav>
+    </div>
+    <div class="hero-content">
+      <h1 class="site-title">StudyShots</h1>
+      <div class="grade-buttons">
+        <button class="btn grade-btn active" data-grade="10">Grade 10</button>
+        <button class="btn grade-btn" data-grade="9">Grade 9</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="about" class="section about reveal">
+      <div class="section-header">
+        <p class="label">About Us</p>
+        <h2>Why choose us?</h2>
+      </div>
+      <div class="card lift">
+        <p>
+          StudyShots is based on the concept of delivering short, intense "shots"
+          of content to allow students in Grade 9 and 10 to learn smarter. Similar
+          to a shot of energy, each piece of content is concise—whether it's a
+          reminder, an explanation, or a quiz. The goal is to simplify learning,
+          reduce stress, and fit seamlessly into a student's life with bite-sized
+          study support.
+        </p>
+      </div>
+    </section>
+
+    <!-- Understand -->
+    <section id="understand" class="section reveal">
+      <div class="section-header">
+        <p class="label">Understand</p>
+        <h2>Shortcut to understand easily</h2>
+      </div>
+      <div class="flip-section">
+        <div class="flip-container">
+          <div class="flip-card" id="flip-card">
+            <div class="face front">
+              <div class="content">
+                <h3 id="Topic">Topic will appear here</h3>
+              </div>
+            </div>
+            <div class="face back">
+              <div class="content">
+                <p id="Explanation">Explanation will appear here</p>
+              </div>
+            </div>
+          </div>
+          <div class="flip-controls">
+            <button id="flip-btn" class="small-btn">Flip</button>
+            <button id="prev-btn" class="small-btn outline">Prev</button>
+            <div class="progress" id="understand-progress">1 / 5</div>
+            <button id="next-btn" class="small-btn outline">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Memorize -->
+    <section id="memorize" class="section reveal">
+      <div class="section-header">
+        <p class="label">Memorize</p>
+        <h2>Use flash cards to memorize quickly</h2>
+      </div>
+      <div class="flip-section">
+        <div class="flip-container">
+          <div class="flip-card" id="MemorizeCard">
+            <div class="face front">
+              <div class="content">
+                <h3 id="MemTopic">Term will appear here</h3>
+              </div>
+            </div>
+            <div class="face back">
+              <div class="content">
+                <p id="MemExplanation">Definition will appear here</p>
+              </div>
+            </div>
+          </div>
+          <div class="flip-controls">
+            <button id="flip-mem" class="small-btn">Flip</button>
+            <button id="prev-mem" class="small-btn outline">Prev</button>
+            <div class="progress" id="memorize-progress">1 / 5</div>
+            <button id="next-mem" class="small-btn outline">Next</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz" class="section reveal">
+      <div class="section-header">
+        <p class="label">Quiz</p>
+        <h2>Test your knowledge</h2>
+      </div>
+
+      <div class="card lift" id="quiz-card">
+        <div class="quiz-meta">
+          <div class="progress" id="quiz-progress">1 / 5</div>
+          <div class="grade-label">Grade: <span id="quiz-grade-label">10</span></div>
+        </div>
+
+        <div id="quiz-content">
+          <h3 id="quiz-question">Question will appear here</h3>
+          <div id="quiz-options" class="options">
+            <!-- buttons inserted dynamically -->
+          </div>
+        </div>
+
+        <div class="quiz-controls" style="margin-top:1rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
+          <button id="prev-quiz" class="small-btn outline">Prev</button>
+          <button id="next-quiz" class="small-btn outline">Next</button>
+          <div id="quiz-feedback" style="flex:1; font-weight:600;"></div>
+        </div>
+
+        <div id="quiz-result" style="display:none; margin-top:1rem;">
+          <h3>Quiz Complete!</h3>
+          <p id="quiz-score"></p>
+          <button id="quiz-restart" class="small-btn">Retry</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notes -->
+    <section id="notes" class="section reveal">
+      <div class="section-header">
+        <p class="label">Notes</p>
+        <h2>Keep and organize your study notes</h2>
+      </div>
+
+      <div class="card lift" style="position:relative; overflow:visible;">
+
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; align-items:center;">
+          <div>
+            <label for="note-grade-filter" style="font-weight:600;">Grade:</label>
+            <select id="note-grade-filter" aria-label="Filter by grade">
+              <option value="all">All</option>
+              <option value="10">Grade 10</option>
+              <option value="9">Grade 9</option>
+            </select>
+          </div>
+          <div>
+            <label for="note-subject-filter" style="font-weight:600;">Subject:</label>
+            <select id="note-subject-filter" aria-label="Filter by subject">
+              <option value="all">All</option>
+              <option value="Physics">Physics</option>
+              <option value="Chemistry">Chemistry</option>
+              <option value="Biology">Biology</option>
+              <option value="Maths">Maths</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:180px;">
+            <input id="note-search" placeholder="Search notes..." style="width:100%; padding:0.5rem; border-radius:8px; border:1px solid rgba(31,45,58,0.2);" />
+          </div>
+          <div style="margin-left:auto;">
+            <button id="new-note-btn" class="small-btn">+ New Note</button>
+          </div>
+        </div>
+
+        <div id="notes-list" style="display:grid; gap:1rem;"></div>
+
+        <!-- Note editor modal / panel -->
+        <div id="note-editor" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); padding:2rem; z-index:10; overflow:auto;">
+          <div style="max-width:800px; margin:0 auto; background:#fff; border-radius:16px; padding:1.5rem; position:relative;">
+            <button id="close-editor" style="position:absolute; top:12px; right:12px; background:none; border:none; font-size:1.25rem; cursor:pointer;">✕</button>
+            <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+              <div style="flex:1; min-width:120px;">
+                <label>Title</label>
+                <input id="note-title" style="width:100%; padding:0.5rem; border-radius:8px; border:1px solid rgba(31,45,58,0.2);" />
+              </div>
+              <div>
+                <label>Grade</label>
+                <select id="note-grade" style="padding:0.5rem; border-radius:8px; border:1px solid rgba(31,45,58,0.2);">
+                  <option value="10">Grade 10</option>
+                  <option value="9">Grade 9</option>
+                </select>
+              </div>
+              <div>
+                <label>Subject</label>
+                <select id="note-subject" style="padding:0.5rem; border-radius:8px; border:1px solid rgba(31,45,58,0.2);">
+                  <option value="Physics">Physics</option>
+                  <option value="Chemistry">Chemistry</option>
+                  <option value="Biology">Biology</option>
+                  <option value="Maths">Maths</option>
+                </select>
+              </div>
+            </div>
+            <div style="margin-bottom:1rem;">
+              <label>Content</label>
+              <textarea id="note-body" rows="8" style="width:100%; padding:0.75rem; border-radius:8px; border:1px solid rgba(31,45,58,0.2); resize:vertical;"></textarea>
+            </div>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+              <div class="progress" id="note-status" style="background:#eef6fc; border:1px solid rgba(47,133,162,0.4);">Unsaved</div>
+              <button id="save-note" class="small-btn">Save Note</button>
+              <button id="delete-note" class="small-btn outline" style="margin-left:auto;">Delete</button>
+              <button id="export-note" class="small-btn">Export</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 StudyShots. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Reveal on scroll
+    const reveals = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) e.target.classList.add("visible");
+        });
+      },
+      { threshold: 0.15 }
+    );
+    reveals.forEach((r) => observer.observe(r));
+
+    // Grade toggle
+    let currentGrade = "10";
+    const gradeButtons = document.querySelectorAll(".grade-btn");
+    const quizGradeLabel = document.getElementById("quiz-grade-label");
+    function setActiveGrade(g) {
+      currentGrade = g;
+      gradeButtons.forEach(b => b.classList.toggle("active", b.dataset.grade === g));
+      quizGradeLabel.textContent = currentGrade;
+      updateQuizGrade();
+      // small animation: fade out then in for flip/flash cards
+      ["flip-card","MemorizeCard"].forEach(id => {
+        const card = document.getElementById(id);
+        if (card) {
+          card.classList.add("fade-out");
+          setTimeout(() => card.classList.remove("fade-out"), 300);
+        }
+      });
+    }
+    gradeButtons.forEach(b => {
+      b.addEventListener("click", () => setActiveGrade(b.dataset.grade));
+    });
+
+    // Nav underline + mobile toggle
+    const toggle = document.querySelector(".nav-toggle");
+    const navList = document.querySelector(".nav-list");
+    const underline = document.querySelector(".nav-underline");
+    navList.addEventListener("mouseover", (e) => {
+      if (e.target.tagName === "A") {
+        const rect = e.target.getBoundingClientRect();
+        underline.style.width = rect.width + "px";
+        underline.style.transform = `translateX(${rect.left}px)`;
+        underline.style.opacity = "1";
+      }
+    });
+    navList.addEventListener("mouseout", () => {
+      underline.style.opacity = "0";
+    });
+    toggle.addEventListener("click", () => {
+      navList.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", navList.classList.contains("open"));
+    });
+
+    // Data sets grade 10 (existing)
+    const understandSet10 = [
+      {
+        topic: "PRINCIPLE OF CALORIMETRY",
+        explanation:
+          "Heat lost by a hot body equals heat gained by a cold body when mixed, assuming no losses to surroundings.",
+      },
+      {
+        topic: "ABSOLUTE ZERO TEMPERATURE",
+        explanation:
+          "The theoretical temperature at which particles have minimum thermal motion and internal energy is lowest.",
+      },
+      {
+        topic: "WORK AND ENERGY",
+        explanation:
+          "Work is done when a force moves an object; energy is the capacity to do work, and they are related via conservation.",
+      },
+      {
+        topic: "SPEED VS VELOCITY",
+        explanation:
+          "Speed is scalar (magnitude only); velocity is vector (magnitude + direction).",
+      },
+      {
+        topic: "LAW OF REFLECTION",
+        explanation:
+          "Angle of incidence equals angle of reflection, measured from the normal to the surface.",
+      },
+    ];
+    const memorizeSet10 = [
+      { term: "Velocity", definition: "Speed in a given direction." },
+      { term: "Density", definition: "Mass per unit volume." },
+      { term: "Acceleration", definition: "Change in velocity over time." },
+      { term: "Force", definition: "Mass times acceleration (F=ma)." },
+      { term: "Work", definition: "Force applied over a distance." },
+    ];
+
+    // Quiz data sets (multiple choice)
+    const quizSet10 = [
+      {
+        question: "What is the formula for density?",
+        choices: ["Mass × Volume", "Mass / Volume", "Volume / Mass", "Mass + Volume"],
+        answer: "Mass / Volume",
+      },
+      {
+        question: "What does acceleration measure?",
+        choices: [
+          "Change in speed over time",
+          "Change in velocity over time",
+          "Distance over time",
+          "Force per mass",
+        ],
+        answer: "Change in velocity over time",
+      },
+      {
+        question: "What is Newton's second law?",
+        choices: [
+          "Force = Mass × Acceleration",
+          "Force = Mass / Acceleration",
+          "Energy = Mass × Speed",
+          "Work = Force × Distance",
+        ],
+        answer: "Force = Mass × Acceleration",
+      },
+      {
+        question: "What is conserved in elastic collisions?",
+        choices: [
+          "Only momentum",
+          "Only kinetic energy",
+          "Both momentum and kinetic energy",
+          "Neither",
+        ],
+        answer: "Both momentum and kinetic energy",
+      },
+      {
+        question: "Define speed.",
+        choices: [
+          "Distance per unit time",
+          "Change in velocity",
+          "Force applied over distance",
+          "Mass times acceleration",
+        ],
+        answer: "Distance per unit time",
+      },
+    ];
+
+    // Data sets grade 9
+    const understandSet9 = [
+      {
+        topic: "ATOMIC STRUCTURE",
+        explanation:
+          "Atoms consist of protons, neutrons, and electrons; electrons orbit the nucleus in shells.",
+      },
+      {
+        topic: "PERIODIC TABLE",
+        explanation:
+          "Elements are arranged by increasing atomic number; groups share chemical properties.",
+      },
+      {
+        topic: "PHOTOSYNTHESIS",
+        explanation:
+          "Plants convert light energy into chemical energy using chlorophyll and carbon dioxide.",
+      },
+      {
+        topic: "SIMPLE MACHINES",
+        explanation:
+          "Tools like levers and pulleys make work easier by changing force or direction.",
+      },
+      {
+        topic: "STATES OF MATTER",
+        explanation:
+          "Matter exists as solid, liquid, gas; changes occur through heating or cooling.",
+      },
+    ];
+    const memorizeSet9 = [
+      { term: "Atom", definition: "Smallest unit of matter that retains properties of an element." },
+      { term: "Molecule", definition: "Two or more atoms chemically bonded." },
+      { term: "Chlorophyll", definition: "Green pigment in plants that captures light for photosynthesis." },
+      { term: "Lever", definition: "A simple machine that amplifies force using a fulcrum." },
+      { term: "Evaporation", definition: "Process of liquid turning into vapor at surface." },
+    ];
+    const quizSet9 = [
+      {
+        question: "What particles are in the nucleus of an atom?",
+        choices: ["Electrons and protons", "Protons and neutrons", "Neutrons and electrons", "Photons"],
+        answer: "Protons and neutrons",
+      },
+      {
+        question: "What does the periodic table arrange elements by?",
+        choices: ["Atomic mass", "Alphabet", "Atomic number", "Density"],
+        answer: "Atomic number",
+      },
+      {
+        question: "What are the raw materials for photosynthesis?",
+        choices: ["Oxygen and glucose", "Nitrogen and water", "Carbon dioxide and water", "Sunlight and oxygen"],
+        answer: "Carbon dioxide and water",
+      },
+      {
+        question: "Name a simple machine that uses a fulcrum.",
+        choices: ["Wheel", "Inclined plane", "Pulley", "Lever"],
+        answer: "Lever",
+      },
+      {
+        question: "What is the process of liquid becoming vapor?",
+        choices: ["Condensation", "Sublimation", "Evaporation", "Freezing"],
+        answer: "Evaporation",
+      },
+    ];
+
+    // Flip card utility
+    function setupFlip({
+      cardId,
+      flipBtnId,
+      prevBtnId,
+      nextBtnId,
+      topicElId,
+      explanationElId,
+      dataSet,
+      progressId,
+    }) {
+      const card = document.getElementById(cardId);
+      const flipBtn = document.getElementById(flipBtnId);
+      const prevBtn = document.getElementById(prevBtnId);
+      const nextBtn = document.getElementById(nextBtnId);
+      const topicEl = document.getElementById(topicElId);
+      const explanationEl = document.getElementById(explanationElId);
+      const progressEl = document.getElementById(progressId);
+      let idx = 0;
+      const update = () => {
+        const item = dataSet[idx];
+        if (item.topic) topicEl.textContent = item.topic;
+        if (item.explanation) explanationEl.textContent = item.explanation;
+        if (item.term) topicEl.textContent = item.term;
+        if (item.definition) explanationEl.textContent = item.definition;
+        if (item.question) topicEl.textContent = item.question;
+        if (item.answer) explanationEl.textContent = item.answer;
+        progressEl.textContent = `${idx + 1} / ${dataSet.length}`;
+        card.classList.remove("flipped");
+      };
+      if (flipBtn) flipBtn.replaceWith(flipBtn.cloneNode(true));
+      if (nextBtn) nextBtn.replaceWith(nextBtn.cloneNode(true));
+      if (prevBtn) prevBtn.replaceWith(prevBtn.cloneNode(true));
+      const fBtn = document.getElementById(flipBtnId);
+      const nBtn = document.getElementById(nextBtnId);
+      const pBtn = document.getElementById(prevBtnId);
+
+      if (fBtn) fBtn.addEventListener("click", () => card.classList.toggle("flipped"));
+      if (nBtn) nBtn.addEventListener("click", () => {
+        idx = (idx + 1) % dataSet.length;
+        update();
+      });
+      if (pBtn) pBtn.addEventListener("click", () => {
+        idx = (idx - 1 + dataSet.length) % dataSet.length;
+        update();
+      });
+      update();
+    }
+
+    // Interactive quiz logic
+    let currentQuizSet = quizSet10;
+    let quizIndex = 0;
+    let correctCount = 0;
+    let userAnswers = [];
+
+    const quizQuestionEl = document.getElementById("quiz-question");
+    const quizOptionsEl = document.getElementById("quiz-options");
+    const quizProgressEl = document.getElementById("quiz-progress");
+    const quizFeedbackEl = document.getElementById("quiz-feedback");
+    const quizResultEl = document.getElementById("quiz-result");
+    const quizScoreEl = document.getElementById("quiz-score");
+    const prevQuizBtn = document.getElementById("prev-quiz");
+    const nextQuizBtn = document.getElementById("next-quiz");
+    const restartQuizBtn = document.getElementById("quiz-restart");
+
+    function renderQuiz() {
+      const item = currentQuizSet[quizIndex];
+      quizQuestionEl.textContent = item.question;
+      quizProgressEl.textContent = `${quizIndex + 1} / ${currentQuizSet.length}`;
+      quizFeedbackEl.textContent = "";
+      quizOptionsEl.innerHTML = "";
+      item.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.className = "small-btn";
+        btn.textContent = choice;
+        btn.disabled = userAnswers[quizIndex] != null;
+        btn.addEventListener("click", () => {
+          if (userAnswers[quizIndex] != null) return;
+          userAnswers[quizIndex] = choice;
+          if (choice === item.answer) {
+            correctCount += 1;
+            quizFeedbackEl.textContent = "✅ Correct!";
+            btn.classList.add("correct");
+          } else {
+            quizFeedbackEl.textContent = `❌ Wrong. Answer: ${item.answer}`;
+            btn.classList.add("wrong");
+            Array.from(quizOptionsEl.children).forEach(c => {
+              if (c.textContent === item.answer) {
+                c.classList.add("correct");
+              }
+            });
+          }
+          Array.from(quizOptionsEl.children).forEach(c => c.disabled = true);
+        });
+        quizOptionsEl.appendChild(btn);
+      });
+    }
+
+    prevQuizBtn.addEventListener("click", () => {
+      if (quizIndex > 0) {
+        quizIndex -= 1;
+        renderQuiz();
+      }
+    });
+    nextQuizBtn.addEventListener("click", () => {
+      if (quizIndex < currentQuizSet.length - 1) {
+        quizIndex += 1;
+        renderQuiz();
+      } else {
+        finishQuiz();
+      }
+    });
+
+    restartQuizBtn.addEventListener("click", resetQuiz);
+
+    function finishQuiz() {
+      document.getElementById("quiz-content").style.display = "none";
+      document.querySelector("#quiz-card .quiz-controls").style.display = "none";
+      quizResultEl.style.display = "block";
+      quizScoreEl.textContent = `You scored ${correctCount} out of ${currentQuizSet.length}.`;
+    }
+
+    function resetQuiz() {
+      quizIndex = 0;
+      correctCount = 0;
+      userAnswers = [];
+      document.getElementById("quiz-content").style.display = "";
+      document.querySelector("#quiz-card .quiz-controls").style.display = "flex";
+      quizResultEl.style.display = "none";
+      renderQuiz();
+    }
+
+    function updateQuizGrade() {
+      if (currentGrade === "9") {
+        currentQuizSet = quizSet9;
+      } else {
+        currentQuizSet = quizSet10;
+      }
+      quizGradeLabel.textContent = currentGrade;
+      resetQuiz();
+    }
+
+    // Initialize flash/understand
+    setupFlip({
+      cardId: "flip-card",
+      flipBtnId: "flip-btn",
+      prevBtnId: "prev-btn",
+      nextBtnId: "next-btn",
+      topicElId: "Topic",
+      explanationElId: "Explanation",
+      dataSet: understandSet10,
+      progressId: "understand-progress",
+    });
+    setupFlip({
+      cardId: "MemorizeCard",
+      flipBtnId: "flip-mem",
+      prevBtnId: "prev-mem",
+      nextBtnId: "next-mem",
+      topicElId: "MemTopic",
+      explanationElId: "MemExplanation",
+      dataSet: memorizeSet10,
+      progressId: "memorize-progress",
+    });
+    updateQuizGrade();
+
+    // --- Notes feature ---
+    const NOTES_KEY = "studyshots_notes_v1";
+    let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+    let editingId = null;
+
+    // DOM refs for notes
+    const notesListEl = document.getElementById("notes-list");
+    const newNoteBtn = document.getElementById("new-note-btn");
+    const noteEditor = document.getElementById("note-editor");
+    const closeEditorBtn = document.getElementById("close-editor");
+    const noteTitle = document.getElementById("note-title");
+    const noteBody = document.getElementById("note-body");
+    const noteGradeSel = document.getElementById("note-grade");
+    const noteSubjectSel = document.getElementById("note-subject");
+    const saveNoteBtn = document.getElementById("save-note");
+    const deleteNoteBtn = document.getElementById("delete-note");
+    const exportNoteBtn = document.getElementById("export-note");
+    const noteStatus = document.getElementById("note-status");
+    const gradeFilter = document.getElementById("note-grade-filter");
+    const subjectFilter = document.getElementById("note-subject-filter");
+    const searchInput = document.getElementById("note-search");
+
+    function persist() {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+    }
+
+    function makeNoteCard(note) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "card lift";
+      wrapper.style.position = "relative";
+      wrapper.dataset.id = note.id;
+
+      const header = document.createElement("div");
+      header.style.display = "flex";
+      header.style.justifyContent = "space-between";
+      header.style.alignItems = "center";
+      header.style.gap = "0.5rem";
+
+      const left = document.createElement("div");
+      left.innerHTML = `<strong>${note.title || "(No title)"}</strong> <span style="font-size:0.75rem; color:#555;">[${note.grade} • ${note.subject}]</span>`;
+
+      const right = document.createElement("div");
+      const editBtn = document.createElement("button");
+      editBtn.textContent = "Edit";
+      editBtn.className = "small-btn";
+      editBtn.addEventListener("click", () => openEditor(note.id));
+      const previewBtn = document.createElement("button");
+      previewBtn.textContent = "View";
+      previewBtn.className = "small-btn outline";
+      previewBtn.addEventListener("click", () => openEditor(note.id));
+      right.append(editBtn, previewBtn);
+
+      header.append(left, right);
+
+      const body = document.createElement("p");
+      body.style.margin = "0.75rem 0";
+      body.textContent = note.body.slice(0, 120) + (note.body.length > 120 ? "…" : "");
+
+      const meta = document.createElement("div");
+      meta.style.display = "flex";
+      meta.style.justifyContent = "space-between";
+      meta.style.fontSize = "0.8rem";
+      meta.style.color = "#666";
+      meta.innerHTML = `<div>Last edited: ${new Date(note.updated).toLocaleString()}</div>`;
+
+      wrapper.append(header, body, meta);
+      return wrapper;
+    }
+
+    function renderNotes() {
+      const gradeFilterVal = gradeFilter.value;
+      const subjectFilterVal = subjectFilter.value.toLowerCase();
+      const search = searchInput.value.trim().toLowerCase();
+
+      notesListEl.innerHTML = "";
+      let filtered = notes.slice();
+
+      if (gradeFilterVal !== "all") {
+        filtered = filtered.filter(n => n.grade === gradeFilterVal);
+      }
+      if (subjectFilterVal !== "all") {
+        filtered = filtered.filter(n => n.subject.toLowerCase() === subjectFilterVal);
+      }
+      if (search) {
+        filtered = filtered.filter(n =>
+          (n.title && n.title.toLowerCase().includes(search)) ||
+          (n.body && n.body.toLowerCase().includes(search))
+        );
+      }
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.textContent = "No notes match the current filters. Create one!";
+        empty.style.fontStyle = "italic";
+        notesListEl.appendChild(empty);
+        return;
+      }
+
+      filtered.sort((a, b) => b.updated - a.updated);
+      filtered.forEach(n => {
+        notesListEl.appendChild(makeNoteCard(n));
+      });
+    }
+
+    function openEditor(id = null) {
+      editingId = id;
+      if (id) {
+        const note = notes.find(n => n.id === id);
+        if (!note) return;
+        noteTitle.value = note.title;
+        noteBody.value = note.body;
+        noteGradeSel.value = note.grade;
+        noteSubjectSel.value = note.subject;
+        deleteNoteBtn.style.display = "";
+      } else {
+        noteTitle.value = "";
+        noteBody.value = "";
+        noteGradeSel.value = currentGrade;
+        noteSubjectSel.value = "Physics";
+        deleteNoteBtn.style.display = "none";
+      }
+      noteStatus.textContent = "Unsaved";
+      noteEditor.style.display = "block";
+      noteTitle.focus();
+    }
+
+    function closeEditor() {
+      editingId = null;
+      noteEditor.style.display = "none";
+    }
+
+    function saveNote() {
+      const title = noteTitle.value.trim();
+      const body = noteBody.value.trim();
+      const grade = noteGradeSel.value;
+      const subject = noteSubjectSel.value;
+      if (!title && !body) {
+        alert("Add a title or some content to save.");
+        return;
+      }
+      const timestamp = Date.now();
+      if (editingId) {
+        const note = notes.find(n => n.id === editingId);
+        if (!note) return;
+        note.title = title;
+        note.body = body;
+        note.grade = grade;
+        note.subject = subject;
+        note.updated = timestamp;
+      } else {
+        notes.push({
+          id: "note_" + Math.random().toString(36).substring(2, 9),
+          title,
+          body,
+          grade,
+          subject,
+          created: timestamp,
+          updated: timestamp,
+        });
+      }
+      persist();
+      renderNotes();
+      noteStatus.textContent = "Saved";
+    }
+
+    function deleteNote() {
+      if (!editingId) return;
+      if (!confirm("Delete this note?")) return;
+      notes = notes.filter(n => n.id !== editingId);
+      persist();
+      renderNotes();
+      closeEditor();
+    }
+
+    function exportNote() {
+      if (!editingId) return;
+      const note = notes.find(n => n.id === editingId);
+      if (!note) return;
+      const content = `Title: ${note.title}\nGrade: ${note.grade}\nSubject: ${note.subject}\n\n${note.body}`;
+      const blob = new Blob([content], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = (note.title || "note") + ".txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function syncGradeFilter() {
+      gradeFilter.value = currentGrade;
+      renderNotes();
+    }
+
+    gradeButtons.forEach(b => b.addEventListener("click", () => {
+      setTimeout(syncGradeFilter, 0);
+    }));
+
+    // Events
+    newNoteBtn.addEventListener("click", () => openEditor());
+    closeEditorBtn.addEventListener("click", closeEditor);
+    saveNoteBtn.addEventListener("click", saveNote);
+    deleteNoteBtn.addEventListener("click", deleteNote);
+    exportNoteBtn.addEventListener("click", exportNote);
+    gradeFilter.addEventListener("change", renderNotes);
+    subjectFilter.addEventListener("change", renderNotes);
+    searchInput.addEventListener("input", renderNotes);
+
+    let draftTimeout;
+    [noteTitle, noteBody, noteGradeSel, noteSubjectSel].forEach(el => {
+      el.addEventListener("input", () => {
+        noteStatus.textContent = "Unsaved";
+        clearTimeout(draftTimeout);
+        draftTimeout = setTimeout(() => {
+          saveNote();
+        }, 1200);
+      });
+    });
+
+    // init
+    renderNotes();
+    syncGradeFilter();
+  </script>
+</body>
+</html>
